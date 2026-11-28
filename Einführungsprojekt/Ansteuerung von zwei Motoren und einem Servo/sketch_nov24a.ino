@@ -2,11 +2,12 @@
 
 int servoPin = 10;                                  // GPIO für den Servo
 
-const int Motor_links_A_Pin = 4; // 4 = GPIO8       // Der Variablenname darf nicht verändert werden, der GPIO schon
-const int Motor_links_B_Pin = 1; // 5 = GPIO1       // Der Variablenname darf nicht verändert werden, der GPIO schon
+const int Motor_links_A_Pin = 4; // 4 = GPIO4       // Der Variablenname darf nicht verändert werden, der GPIO schon
+const int Motor_links_B_Pin = 8; // 5 = GPIO1       // Der Variablenname darf nicht verändert werden, der GPIO schon
 const int Motor_rechts_A_Pin = 3; // 6 = GPIO2      // (Violet blau) Der Variablenname darf nicht verändert werden, der GPIO schon
 const int Motor_rechts_B_Pin = 2; // 7 = GPIO3      // Der Variablenname darf nicht verändert werden, der GPIO schon
-const int bodensensorPin = 5;
+const int bodensensor_A_Pin = 0;
+const int bodensensor_B_Pin = 1;
 const int RoteLED = 7;
 
 #include "PWM.h"                                    // Einbinden der PWM.h-Datei 
@@ -22,36 +23,62 @@ void setup()
   myservo.setPeriodHertz(50);      // Perioden-Dauer einstellen
   myservo.attach(servoPin);
 
-  PWM_analogWrite(Motor_rechts_A_Pin,0);            // Beide Motoren auf Geschwindigkeit Null setzen
+  PWM_analogWrite(Motor_rechts_A_Pin,0);            // Beide Motoren auf Geschwindigkeit Null setzen 
   PWM_analogWrite(Motor_rechts_B_Pin,0);
   PWM_analogWrite(Motor_links_A_Pin,0);
   PWM_analogWrite(Motor_links_B_Pin,0);
 
-  pinMode(RoteLED, OUTPUT);
-  pinMode(bodensensorPin, INPUT);
+  Serial.begin(115200);
 
-  digitalWrite(RoteLED, LOW);
-  ledPWM.attachPin(RoteLED, 1000, 8);
-  ledPWM.write(0);
+  pinMode(RoteLED, OUTPUT);
+  pinMode(bodensensor_A_Pin, INPUT);
+
 }
 
 void loop() 
 {
-  if (sensor() > 2000)
-  {
-    digitalWrite(RoteLED, HIGH);
+  int sensorA = analogRead(bodensensor_A_Pin);
+  int sensorB = analogRead(bodensensor_B_Pin);
+  bool schwarzA = sensorA > 2000;
+  bool schwarzB = sensorB > 2000;
+  bool weissA = sensorA <= 2000;
+  bool weissB = sensorB <= 2000;
+  if (schwarzA || schwarzB){
+    if (schwarzA && weissB){
+      korrektur(2);
+    }else if(schwarzB && weissA){
+      korrektur(1);
+    }else if(schwarzA && schwarzB){
+      turnToLine();
+    }else{
+      Serial.println("Fehler");
+    }
+  }else{
+    fahren();
   }
-  else{
-    ledPWM.write(128);     // abeba ist ein genie4
-  }
-  
-  
 }
 
-int sensor(){
-  int wert = analogRead(bodensensorPin);
-  return wert;
+
+void korrektur(int seite){              // links = 2 rechts = 1
+  while(analogRead(bodensensor_A_Pin) > 2000 || analogRead(bodensensor_B_Pin) > 2000){
+    switch (seite){
+      case 1:
+        motor(Motor_links_A_Pin, Motor_links_B_Pin, true, 200);
+        break;
+      case 2:
+        motor(Motor_rechts_A_Pin, Motor_rechts_B_Pin, true, 200);
+      default:
+        break;
+    }
+  }
 }
+
+void turnToLine(){
+  while(analogRead(bodensensor_A_Pin) > 2000 && analogRead(bodensensor_B_Pin) > 2000){
+    motor(Motor_links_A_Pin, Motor_links_B_Pin, true, 200);
+  }
+}
+
 void turn(int winkel){                                                                          // noch genauer werden (200ms = 60grad)
   float millisekFuerEinenGrad = 3.33;
   float millisek = winkel * millisekFuerEinenGrad;
@@ -65,8 +92,8 @@ void turn(int winkel){                                                          
 }
 
 void fahren() {
-  motor(Motor_links_A_Pin, Motor_links_B_Pin, true, 200);
-  motor(Motor_rechts_A_Pin, Motor_rechts_B_Pin, true, 200);
+  motor(Motor_links_A_Pin, Motor_links_B_Pin, true, 150);
+  motor(Motor_rechts_A_Pin, Motor_rechts_B_Pin, true, 150);
 }
 
 void motor(int pinA, int pinB, bool richtungVR, int temp) {     // true == vorwerts
