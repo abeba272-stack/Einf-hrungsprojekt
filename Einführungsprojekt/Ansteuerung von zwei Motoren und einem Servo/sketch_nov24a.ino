@@ -32,6 +32,7 @@ void setup()
 
   pinMode(RoteLED, OUTPUT);
   pinMode(bodensensor_A_Pin, INPUT);
+  pinMode(bodensensor_B_Pin, INPUT);
 
 }
 
