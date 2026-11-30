@@ -25,7 +25,7 @@ void setup()
 
   PWM_analogWrite(Motor_rechts_A_Pin,0);            // Beide Motoren auf Geschwindigkeit Null setzen 
   PWM_analogWrite(Motor_rechts_B_Pin,0);
-  PWM_analogWrite(Motor_links_A_Pin,0);
+  PWM_analogWrite(Motor_links_A_Pin,0);             //hi leute
   PWM_analogWrite(Motor_links_B_Pin,0);
 
   Serial.begin(115200);
