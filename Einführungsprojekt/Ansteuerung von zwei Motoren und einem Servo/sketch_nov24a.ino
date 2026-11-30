@@ -56,7 +56,7 @@ void loop()
     }
   }else{
     fahren();
-  }
+  }                                            //if schleife meine eier über den Boden
 }
 
 
