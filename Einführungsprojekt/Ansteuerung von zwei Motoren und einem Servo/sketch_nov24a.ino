@@ -15,6 +15,8 @@ const int RoteLED = 7;
 Servo myservo;                                      // Die Instanz myservo erzeugen
 
 ESP32PWM ledPWM;
+
+
 void setup() 
 {
 
@@ -38,24 +40,21 @@ void setup()
 
 void loop() 
 {
+  
   int sensorA = analogRead(bodensensor_A_Pin);
   int sensorB = analogRead(bodensensor_B_Pin);
-  bool schwarzA = sensorA > 2000;
-  bool schwarzB = sensorB > 2000;
+  Serial.println(analogRead(bodensensor_A_Pin));
+  Serial.println(analogRead(bodensensor_B_Pin));
+  bool schwarzA = sensorA > 3000;
+  bool schwarzB = sensorB > 3000;
   bool weissA = sensorA <= 2000;
   bool weissB = sensorB <= 2000;
   if (schwarzA || schwarzB){
-    if (schwarzA && weissB){
-      korrektur(2);
-    }else if(schwarzB && weissA){
-      korrektur(1);
-    }else if(schwarzA && schwarzB){
-      turnToLine();
-    }else{
-      Serial.println("Fehler");
-    }
+      motor(Motor_links_A_Pin, Motor_links_B_Pin, false, 0);
+      motor(Motor_rechts_A_Pin, Motor_rechts_B_Pin, false, 0);
   }else{
-    fahren();
+    motor(Motor_links_A_Pin, Motor_links_B_Pin, false, 150);
+    motor(Motor_rechts_A_Pin, Motor_rechts_B_Pin, false, 150);
   }                                            //if schleife meine eier über den Boden
 }
 
@@ -93,8 +92,8 @@ void turn(int winkel){                                                          
 }
 
 void fahren() {
-  motor(Motor_links_A_Pin, Motor_links_B_Pin, true, 150);
-  motor(Motor_rechts_A_Pin, Motor_rechts_B_Pin, true, 150);
+  motor(Motor_links_A_Pin, Motor_links_B_Pin, false, 150);
+  motor(Motor_rechts_A_Pin, Motor_rechts_B_Pin, false, 150);
 }
 
 void motor(int pinA, int pinB, bool richtungVR, int temp) {     // true == vorwerts
